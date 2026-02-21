@@ -1,0 +1,113 @@
+{
+  "info": {
+    "name": "Visitly User Management API",
+    "description": "REST API for User Management with RBAC. Set `baseUrl` (e.g. http://localhost:8080) and after login set `token` from the response to call protected endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"john\",\n  \"email\": \"john@example.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users/register",
+            "description": "Register a new user. Returns 201 with user (id, username, email, roles)."
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users/login",
+            "description": "Login with email and password. Returns 200 with token and type (Bearer). Copy token into collection variable `token` for protected requests."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get current user (me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/users/me",
+            "description": "Returns the authenticated user's profile (id, username, email, roles). Requires JWT."
+          }
+        },
+        {
+          "name": "Assign roles to user",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roleNames\": [\"ADMIN\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/users/1/roles",
+            "description": "Assign role(s) to a user. Admin only. Replace 1 in URL with actual userId."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "Create role",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"MANAGER\"\n}"
+            },
+            "url": "{{baseUrl}}/api/roles",
+            "description": "Create a new role (e.g. MANAGER, SUPER_USER). Admin only. Name must be UPPERCASE with underscores."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get admin stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/admin/stats",
+            "description": "Returns mock stats: totalUsers and lastLoginTimes. Admin only."
+          }
+        }
+      ]
+    }
+  ]
+}
